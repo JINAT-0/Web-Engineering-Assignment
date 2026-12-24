@@ -1,45 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getDb, newId, nowIso } from "@/lib/db";
 import { profileUpdateSchema } from "@/lib/validations/auth";
 import { categorySchema, extractFieldErrors } from "@/lib/validations/task";
 import type { ActionResult, Category, Profile } from "@/types/database";
 
-async function requireAuthenticatedUser() {
-  if (!isSupabaseConfigured()) {
-    return {
-      error:
-        "Supabase is not configured. Please set up your environment variables in .env.local.",
-      supabase: null,
-      user: null,
-    };
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    return {
-      error: "You must be logged in to perform this action.",
-      supabase: null,
-      user: null,
-    };
-  }
-
-  return { error: null, supabase, user };
-}
-
 export async function updateProfileAction(
   formData: FormData
 ): Promise<ActionResult<Profile>> {
-  const { supabase, user, error: authError } = await requireAuthenticatedUser();
-  if (authError || !supabase || !user) {
-    return { success: false, error: authError ?? "Authentication required." };
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      success: false,
+      error: "You must be logged in to update your profile.",
+    };
   }
 
   const parsed = profileUpdateSchema.safeParse({
@@ -54,41 +30,44 @@ export async function updateProfileAction(
     };
   }
 
-  const { data, error } = await supabase
-    .from("profiles")
-    .update({ full_name: parsed.data.fullName })
-    .eq("id", user.id)
-    .select("*")
-    .single();
-
-  if (error) {
+  const db = getDb();
+  try {
+    db.prepare("UPDATE profiles SET full_name = ? WHERE id = ?").run(
+      parsed.data.fullName.trim(),
+      user.id
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Database error.";
     return {
       success: false,
-      error: `Failed to update profile: ${error.message}`,
+      error: `Failed to update profile: ${message}`,
     };
   }
-
-  // Keep Supabase auth metadata synchronized with profile full name
-  await supabase.auth.updateUser({
-    data: { full_name: parsed.data.fullName },
-  });
 
   revalidatePath("/", "layout");
   revalidatePath("/dashboard");
   revalidatePath("/profile");
+
   return {
     success: true,
     message: "Profile updated successfully.",
-    data,
+    data: {
+      id: user.id,
+      full_name: parsed.data.fullName.trim(),
+      created_at: user.created_at,
+    },
   };
 }
 
 export async function createCategoryAction(
   name: string
 ): Promise<ActionResult<Category>> {
-  const { supabase, user, error: authError } = await requireAuthenticatedUser();
-  if (authError || !supabase || !user) {
-    return { success: false, error: authError ?? "Authentication required." };
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      success: false,
+      error: "You must be logged in to create a category.",
+    };
   }
 
   const parsed = categorySchema.safeParse({ name });
@@ -99,54 +78,70 @@ export async function createCategoryAction(
     };
   }
 
-  const { data, error } = await supabase
-    .from("categories")
-    .insert({ user_id: user.id, name: parsed.data.name })
-    .select("*")
-    .single();
+  const db = getDb();
+  const id = newId();
+  const createdAt = nowIso();
+  const cleanName = parsed.data.name.trim();
 
-  if (error) {
-    const friendly =
-      error.code === "23505"
-        ? "You already have a category with that name."
-        : `Failed to create category: ${error.message}`;
-    return { success: false, error: friendly };
-  }
-
-  revalidatePath("/profile");
-  revalidatePath("/tasks");
-  revalidatePath("/tasks/add");
-  return {
-    success: true,
-    message: "Category added.",
-    data,
-  };
-}
-
-export async function deleteCategoryAction(
-  categoryId: string
-): Promise<ActionResult> {
-  const { supabase, user, error: authError } = await requireAuthenticatedUser();
-  if (authError || !supabase || !user) {
-    return { success: false, error: authError ?? "Authentication required." };
-  }
-
-  const { error } = await supabase
-    .from("categories")
-    .delete()
-    .eq("id", categoryId)
-    .eq("user_id", user.id);
-
-  if (error) {
+  try {
+    db.prepare(
+      "INSERT INTO categories (id, user_id, name, created_at) VALUES (?, ?, ?, ?)"
+    ).run(id, user.id, cleanName, createdAt);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Database error.";
     return {
       success: false,
-      error: `Failed to delete category: ${error.message}`,
+      error: message.includes("UNIQUE")
+        ? "You already have a category with that name."
+        : `Failed to create category: ${message}`,
     };
   }
 
   revalidatePath("/profile");
   revalidatePath("/tasks");
   revalidatePath("/tasks/add");
+
+  return {
+    success: true,
+    message: "Category added.",
+    data: {
+      id,
+      user_id: user.id,
+      name: cleanName,
+      created_at: createdAt,
+    },
+  };
+}
+
+export async function deleteCategoryAction(
+  categoryId: string
+): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      success: false,
+      error: "You must be logged in to delete a category.",
+    };
+  }
+
+  const db = getDb();
+  try {
+    db.prepare("DELETE FROM categories WHERE id = ? AND user_id = ?").run(
+      categoryId,
+      user.id
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Database error.";
+    return {
+      success: false,
+      error: `Failed to delete category: ${message}`,
+    };
+  }
+
+  revalidatePath("/profile");
+  revalidatePath("/tasks");
+  revalidatePath("/tasks/add");
+
   return {
     success: true,
     message: "Category removed.",

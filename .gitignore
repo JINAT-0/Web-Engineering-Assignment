@@ -23,6 +23,11 @@ yarn-error.log*
 .env
 .env*.local
 
+# local sqlite database
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

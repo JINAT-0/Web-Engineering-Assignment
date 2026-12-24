@@ -6,36 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { loginAction } from "@/lib/actions/auth";
 
-export function LoginForm({
-  setupRequired = false,
-}: {
-  setupRequired?: boolean;
-}) {
+export function LoginForm() {
   const [state, formAction, isPending] = useActionState(loginAction, null);
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      {setupRequired && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
-        >
-          <AlertCircle className="h-4.5 w-4.5 mt-0.5 shrink-0" />
-          <span>
-            Connect your Supabase project by adding{" "}
-            <code className="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">
-              NEXT_PUBLIC_SUPABASE_URL
-            </code>{" "}
-            and{" "}
-            <code className="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">
-              NEXT_PUBLIC_SUPABASE_ANON_KEY
-            </code>{" "}
-            in <code className="font-mono text-xs">.env.local</code>.
-          </span>
-        </div>
-      )}
-
       {state?.error && (
         <div
           role="alert"

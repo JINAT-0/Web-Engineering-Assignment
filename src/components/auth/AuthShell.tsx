@@ -76,7 +76,7 @@ export function AuthShell({
 
         <div className="relative z-10 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-emerald-100">
           <Lock className="h-3.5 w-3.5 text-emerald-300" />
-          Supabase Auth • Row Level Security
+          SQLite Database • Scrypt Auth • Isolated Sessions
         </div>
 
         <div className="relative z-10 space-y-6 my-auto py-8">
@@ -84,14 +84,13 @@ export function AuthShell({
             One calm system for every course, lab, and deadline.
           </h2>
           <p className="text-sm leading-relaxed text-emerald-100/75 max-w-md">
-            Keep your entire semester structured inside a private PostgreSQL
-            workspace engineered specifically for university students.
+            Keep your entire semester structured inside a real relational SQLite
+            database with zero external setup required.
           </p>
-
           <ul className="space-y-3 pt-2 text-sm text-emerald-50/90">
             <li className="flex items-center gap-2.5">
               <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
-              Instant task CRUD backed by PostgreSQL
+              Instant task CRUD backed by SQLite
             </li>
             <li className="flex items-center gap-2.5">
               <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
@@ -99,7 +98,7 @@ export function AuthShell({
             </li>
             <li className="flex items-center gap-2.5">
               <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
-              Strict per-user data isolation with RLS
+              Strict per-user data isolation on every query
             </li>
           </ul>
         </div>

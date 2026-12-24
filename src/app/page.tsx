@@ -15,8 +15,7 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getCurrentUser } from "@/lib/auth/session";
 
 const BARS = [
   { label: "Mon", height: "42%" },
@@ -49,15 +48,11 @@ const WORKFLOW = [
   },
 ];
 
+export const dynamic = "force-dynamic";
+
 export default async function LandingPage() {
-  let isAuthenticated = false;
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    isAuthenticated = Boolean(user);
-  }
+  const user = await getCurrentUser();
+  const isAuthenticated = Boolean(user);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7F4] text-[#112A26]">
@@ -104,8 +99,8 @@ export default async function LandingPage() {
 
                 <p className="max-w-lg text-base leading-relaxed text-[#536661]">
                   StudyMate is an academic task studio built for university
-                  students—uniting deadlines, priorities, categories, and live
-                  PostgreSQL progress inside one fast, focused workspace.
+                  students—uniting deadlines, priorities, categories, and real
+                  SQL database progress inside one fast, focused workspace.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -128,11 +123,11 @@ export default async function LandingPage() {
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-[#536661]">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C66]" />
-                    Real PostgreSQL CRUD
+                    Real SQL Database CRUD
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C66]" />
-                    Supabase Auth + RLS
+                    Secure Auth &amp; Sessions
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#0E7C66]" />
@@ -250,8 +245,8 @@ export default async function LandingPage() {
               </h2>
             </div>
             <p className="max-w-sm text-sm text-[#536661]">
-              Every control writes directly to PostgreSQL—no mock arrays, no
-              localStorage shortcuts.
+              Every control writes directly to the SQLite database—no mock
+              arrays, no localStorage shortcuts, and no setup needed.
             </p>
           </div>
 
@@ -267,7 +262,7 @@ export default async function LandingPage() {
                 </h3>
                 <p className="max-w-md text-sm leading-relaxed text-emerald-100/75">
                   Instant counts for total, pending, completed, and overdue
-                  tasks calculated dynamically from your PostgreSQL rows.
+                  tasks calculated dynamically from your saved database rows.
                 </p>
               </div>
 
@@ -350,11 +345,11 @@ export default async function LandingPage() {
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <h3 className="font-display text-lg font-bold text-[#112A26]">
-                Row-Level Privacy
+                Per-User Privacy
               </h3>
               <p className="text-sm leading-relaxed text-[#536661]">
-                PostgreSQL RLS policies strictly isolate every student&apos;s
-                profile, categories, and tasks at the database layer.
+                Every SQL query is scoped to the authenticated session user,
+                strictly isolating profiles, categories, and tasks.
               </p>
             </div>
           </div>

@@ -82,7 +82,7 @@ export function ProfileForm({ initialFullName, email }: ProfileFormProps) {
           type="email"
           value={email}
           disabled
-          helperText="Email is managed by your Supabase Auth account."
+          helperText="Your account email used to sign in to StudyMate."
         />
 
         <div className="pt-2">

@@ -1,43 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertCircle, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { TaskList } from "@/components/tasks";
 import { Button } from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/server";
-import type { Category, TaskWithCategory } from "@/types/database";
+import { getCurrentUser } from "@/lib/auth/session";
+import {
+  listCategoriesForUser,
+  listTasksWithCategoryForUser,
+} from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "All Tasks",
 };
 
 export default async function AllTasksPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [
-    { data: taskRows, error: tasksError },
-    { data: categoryRows, error: categoriesError },
-  ] = await Promise.all([
-    supabase
-      .from("tasks")
-      .select("*, categories(id, name)")
-      .eq("user_id", user.id)
-      .order("deadline", { ascending: true }),
-    supabase
-      .from("categories")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("name", { ascending: true }),
-  ]);
-
-  const tasks = (taskRows ?? []) as TaskWithCategory[];
-  const categories = (categoryRows ?? []) as Category[];
-  const errorMessage = tasksError?.message ?? categoriesError?.message ?? null;
+  const tasks = listTasksWithCategoryForUser(user.id);
+  const categories = listCategoriesForUser(user.id);
 
   return (
     <div className="space-y-6">
@@ -51,19 +33,11 @@ export default async function AllTasksPage() {
           </p>
         </div>
         <Link href="/tasks/add">
-          <Button leftIcon={<Plus className="h-4 w-4" />}>Add Task</Button>
+          <Button variant="accent" leftIcon={<Plus className="h-4 w-4" />}>
+            Add Task
+          </Button>
         </Link>
       </div>
-
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          <AlertCircle className="h-4.5 w-4.5 mt-0.5 shrink-0" />
-          <span>Failed to load tasks: {errorMessage}</span>
-        </div>
-      )}
 
       <TaskList initialTasks={tasks} categories={categories} />
     </div>

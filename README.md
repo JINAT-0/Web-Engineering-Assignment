@@ -70,9 +70,14 @@ Students often forget upcoming assignments, miss submission deadlines, or scatte
 
 ## 7. Installation & Local Setup
 
-### Prerequisites
-- Node.js 18+ (tested with Node `v26.15.1`)
-- A free [Supabase](https://supabase.com/) project
+### Zero-Config Local Database (Works Out of the Box!)
+StudyMate now runs automatically using Node.js's built-in **SQLite** database (`node:sqlite`) — no cloud account, no `.env.local`, and no external database setup required!
+
+On first launch, StudyMate automatically creates **`data/studymate.db`** with:
+- `profiles` (user accounts with `scrypt`-hashed passwords)
+- `sessions` (HTTP-only session tokens)
+- `categories` (per-user academic categories, 5 starter categories auto-seeded on signup)
+- `tasks` (full CRUD with foreign keys, `CHECK` constraints, indexes, and strict per-user SQL isolation)
 
 ### Steps
 
@@ -81,28 +86,13 @@ Students often forget upcoming assignments, miss submission deadlines, or scatte
    npm install
    ```
 
-2. **Configure environment variables**
-   Copy `.env.example` to `.env.local`:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Fill in your Supabase project credentials from **Project Settings → API**:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-   ```
-   > **Security Note:** Never expose `SUPABASE_SERVICE_ROLE_KEY` in frontend code or `NEXT_PUBLIC_*` variables.
-
-3. **Run the database migration**
-   Open your Supabase Dashboard → **SQL Editor**, paste the contents of [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql), and execute it.
-
-   *(Optional)* For easy university assignment testing, you can disable "Confirm email" under **Authentication → Providers → Email** in Supabase so newly registered students are signed in immediately.
-
-4. **Start the development server**
+2. **Start the development server**
    ```bash
    npm run dev
    ```
-   Visit `http://localhost:3000`.
+   Visit `http://localhost:3000`, click **Get Started**, create an account, and start adding tasks immediately!
+
+*(Optional)* For cloud deployment with **Supabase PostgreSQL**, the equivalent PostgreSQL schema + RLS policies are also included in [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) and [`.env.example`](.env.example).
 
 ### Available Scripts
 ```bash

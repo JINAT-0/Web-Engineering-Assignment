@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AuthShell, LoginForm } from "@/components/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getCurrentUser } from "@/lib/auth/session";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Login",
   description: "Sign in to your StudyMate account to manage your academic tasks.",
 };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ setup?: string }>;
-}) {
-  const params = await searchParams;
-  const setupRequired =
-    params.setup === "required" || !isSupabaseConfigured();
+export default async function LoginPage() {
+  const user = await getCurrentUser();
+  if (user) redirect("/dashboard");
 
   return (
     <AuthShell
@@ -24,7 +22,7 @@ export default async function LoginPage({
       footerLinkLabel="Create one"
       footerLinkHref="/register"
     >
-      <LoginForm setupRequired={setupRequired} />
+      <LoginForm />
     </AuthShell>
   );
 }

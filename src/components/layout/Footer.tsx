@@ -11,7 +11,7 @@ export function Footer() {
             <Logo href="/" size="md" />
             <p className="text-sm leading-relaxed text-[#536661]">
               Plan Smart. Study Better. Stay Ahead. Built for focused university
-              semesters with Next.js, TypeScript, and Supabase PostgreSQL.
+              semesters with Next.js, TypeScript, and SQLite.
             </p>
           </div>
 
@@ -89,7 +89,7 @@ export function Footer() {
 
         <div className="mt-10 border-t border-[#D8E1DB] pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#667872]">
           <p>© {new Date().getFullYear()} StudyMate. University Web Engineering Project.</p>
-          <p>Protected with Supabase Auth &amp; PostgreSQL RLS.</p>
+          <p>Protected with Scrypt Hashing &amp; Per-User SQL Isolation.</p>
         </div>
       </div>
     </footer>

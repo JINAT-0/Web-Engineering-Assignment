@@ -1,28 +1,18 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { TaskForm } from "@/components/tasks";
-import { createClient } from "@/lib/supabase/server";
-import type { Category } from "@/types/database";
+import { getCurrentUser } from "@/lib/auth/session";
+import { listCategoriesForUser } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Add Task",
 };
 
 export default async function AddTaskPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const { data: categoryRows } = await supabase
-    .from("categories")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("name", { ascending: true });
-
-  const categories = (categoryRows ?? []) as Category[];
+  const categories = listCategoriesForUser(user.id);
 
   return (
     <div className="space-y-6">

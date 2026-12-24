@@ -15,49 +15,24 @@ import {
   UpcomingDeadlines,
 } from "@/components/dashboard";
 import { Button } from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/session";
+import { listTasksWithCategoryForUser } from "@/lib/db";
 import {
   computeDashboardStats,
   getRecentTasks,
   getUpcomingDeadlines,
 } from "@/lib/utils";
-import type { TaskWithCategory } from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Dashboard",
 };
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: taskRows, error: tasksError }] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle(),
-      supabase
-        .from("tasks")
-        .select("*, categories(id, name)")
-        .eq("user_id", user.id)
-        .order("deadline", { ascending: true }),
-    ]);
-
-  const userName =
-    profile?.full_name ??
-    (typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name
-      : null) ??
-    "Student";
-
-  const firstName = userName.split(/\s+/)[0] || userName;
-  const tasks = (taskRows ?? []) as TaskWithCategory[];
+  const firstName = user.full_name.split(/\s+/)[0] || user.full_name;
+  const tasks = listTasksWithCategoryForUser(user.id);
   const stats = computeDashboardStats(tasks);
   const upcomingDeadlines = getUpcomingDeadlines(tasks, 5);
   const recentTasks = getRecentTasks(tasks, 5);
@@ -76,21 +51,11 @@ export default async function DashboardPage() {
         </div>
 
         <Link href="/tasks/add">
-          <Button leftIcon={<Plus className="h-4 w-4" />}>Add New Task</Button>
+          <Button variant="accent" leftIcon={<Plus className="h-4 w-4" />}>
+            Add New Task
+          </Button>
         </Link>
       </div>
-
-      {tasksError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          <AlertCircle className="h-4.5 w-4.5 mt-0.5 shrink-0" />
-          <span>
-            Unable to load tasks from the database: {tasksError.message}
-          </span>
-        </div>
-      )}
 
       {/* Live Stats Grid */}
       <section

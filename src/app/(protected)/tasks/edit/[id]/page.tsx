@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { TaskForm } from "@/components/tasks";
-import { createClient } from "@/lib/supabase/server";
-import type { Category, Task } from "@/types/database";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getTaskByIdForUser, listCategoriesForUser } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Edit Task",
@@ -15,40 +15,15 @@ export default async function EditTaskPage({
 }) {
   const { id } = await params;
 
-  // Reject clearly invalid UUIDs early
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
-  ) {
-    notFound();
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [{ data: taskRow }, { data: categoryRows }] = await Promise.all([
-    supabase
-      .from("tasks")
-      .select("*")
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .maybeSingle(),
-    supabase
-      .from("categories")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("name", { ascending: true }),
-  ]);
-
-  if (!taskRow) {
+  const task = getTaskByIdForUser(id, user.id);
+  if (!task) {
     notFound();
   }
 
-  const task = taskRow as Task;
-  const categories = (categoryRows ?? []) as Category[];
+  const categories = listCategoriesForUser(user.id);
 
   return (
     <div className="space-y-6">
