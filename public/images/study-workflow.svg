@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" fill="none" role="img" aria-label="StudyMate three-step academic workflow illustration">
+  <defs>
+    <linearGradient id="wfBg" x1="0" y1="0" x2="880" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="wfPrimary" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <filter id="wfShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#312E81" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="880" height="480" rx="26" fill="url(#wfBg)"/>
+  <circle cx="120" cy="90" r="90" fill="#E0E7FF" fill-opacity="0.5"/>
+  <circle cx="770" cy="400" r="110" fill="#DDD6FE" fill-opacity="0.45"/>
+
+  <!-- Connecting curved path -->
+  <path d="M266 240C302 240 302 200 330 200" stroke="#A5B4FC" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+  <path d="M550 200C578 200 578 265 614 265" stroke="#A5B4FC" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+
+  <!-- Panel 1: Capture -->
+  <g filter="url(#wfShadow)">
+    <rect x="52" y="102" width="214" height="276" rx="20" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="76" y="128" width="44" height="44" rx="12" fill="#EEF2FF"/>
+    <path d="M98 140V160M88 150H108" stroke="#4F46E5" stroke-width="3" stroke-linecap="round"/>
+    <rect x="76" y="190" width="120" height="12" rx="6" fill="#0F172A"/>
+    <rect x="76" y="212" width="164" height="8" rx="4" fill="#94A3B8"/>
+    <rect x="76" y="238" width="166" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <rect x="90" y="251" width="96" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="76" y="282" width="166" height="34" rx="9" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <rect x="90" y="295" width="118" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="76" y="328" width="166" height="30" rx="10" fill="url(#wfPrimary)"/>
+  </g>
+
+  <!-- Panel 2: Prioritize -->
+  <g filter="url(#wfShadow)">
+    <rect x="330" y="72" width="220" height="288" rx="20" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+    <rect x="356" y="98" width="44" height="44" rx="12" fill="#FEF3C7"/>
+    <path d="M378 109L381.4 116L389 117L383.5 122.4L384.8 130L378 126.4L371.2 130L372.5 122.4L367 117L374.6 116L378 109Z" fill="#F59E0B"/>
+    <rect x="356" y="160" width="132" height="12" rx="6" fill="#0F172A"/>
+    <rect x="356" y="182" width="160" height="8" rx="4" fill="#94A3B8"/>
+
+    <!-- Priority cards -->
+    <rect x="356" y="210" width="168" height="38" rx="10" fill="#FEF2F2" stroke="#FECACA"/>
+    <circle cx="374" cy="229" r="5" fill="#DC2626"/>
+    <rect x="388" y="225" width="90" height="8" rx="4" fill="#7F1D1D" fill-opacity="0.7"/>
+    <rect x="488" y="223" width="26" height="12" rx="6" fill="#DC2626"/>
+
+    <rect x="356" y="258" width="168" height="38" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+    <circle cx="374" cy="277" r="5" fill="#D97706"/>
+    <rect x="388" y="273" width="80" height="8" rx="4" fill="#78350F" fill-opacity="0.7"/>
+    <rect x="488" y="271" width="26" height="12" rx="6" fill="#D97706"/>
+
+    <rect x="356" y="306" width="168" height="38" rx="10" fill="#F0FDF4" stroke="#BBF7D0"/>
+    <circle cx="374" cy="325" r="5" fill="#16A34A"/>
+    <rect x="388" y="321" width="96" height="8" rx="4" fill="#14532D" fill-opacity="0.7"/>
+    <rect x="488" y="319" width="26" height="12" rx="6" fill="#16A34A"/>
+  </g>
+
+  <!-- Panel 3: Achieve -->
+  <g filter="url(#wfShadow)">
+    <rect x="614" y="128" width="214" height="276" rx="20" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="638" y="154" width="44" height="44" rx="12" fill="#DCFCE7"/>
+    <path d="M651 176L657 182L670 169" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="638" y="216" width="124" height="12" rx="6" fill="#0F172A"/>
+    <rect x="638" y="238" width="154" height="8" rx="4" fill="#94A3B8"/>
+
+    <!-- Bar chart -->
+    <rect x="646" y="330" width="22" height="44" rx="6" fill="#E0E7FF"/>
+    <rect x="678" y="308" width="22" height="66" rx="6" fill="#C7D2FE"/>
+    <rect x="710" y="294" width="22" height="80" rx="6" fill="#A5B4FC"/>
+    <rect x="742" y="274" width="22" height="100" rx="6" fill="#6366F1"/>
+    <rect x="774" y="256" width="22" height="118" rx="6" fill="url(#wfPrimary)"/>
+  </g>
+</svg>
